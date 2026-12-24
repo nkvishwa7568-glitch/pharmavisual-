@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PharmaVisual — Interactive Pharmacy Learning Platform</title>
+  <title>PharmaVisual — Interactive 3D Pharmacy Learning Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -11,7 +11,6 @@
   <style>
     /* =========================================================
        PharmaVisual - Complete Single-File Stylesheet
-       Preserved Theme: Dark Navy Blue, White, Electric Blue & Cyan
        ========================================================= */
     :root {
       --navy-dark: #071326;
@@ -46,7 +45,7 @@
     img { max-width: 100%; display: block; }
     .container { width: 92%; max-width: 1280px; margin: 0 auto; }
 
-    /* Views */
+    /* Views (SPA routing inside single file) */
     .page-view { display: none; }
     .page-view.active { display: block; }
 
@@ -176,11 +175,11 @@
     .stat-box span { font-size: 0.82rem; color: var(--text-light); }
     .hero-visual { display: flex; justify-content: center; }
     .hero-visual-card {
-      width: 100%; max-width: 440px; border-radius: 20px; padding: 14px;
+      width: 100%; max-width: 440px; border-radius: 20px; padding: 12px;
       background: linear-gradient(145deg, rgba(0, 212, 255, 0.25), rgba(0, 119, 255, 0.05));
       border: 1px solid rgba(0, 212, 255, 0.3); box-shadow: 0 25px 60px rgba(0, 212, 255, 0.18);
     }
-    .hero-visual-card svg { width: 100%; height: 410px; border-radius: 14px; background: #091a33; }
+    .hero-visual-card img { width: 100%; height: 410px; object-fit: cover; border-radius: 14px; }
 
     /* Sections */
     .section { padding: 75px 0; }
@@ -198,11 +197,7 @@
       transition: var(--transition); display: flex; flex-direction: column;
     }
     .category-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--blue-electric); }
-    .category-thumb {
-      width: 100%; height: 230px; background: #091a33;
-      display: flex; align-items: center; justify-content: center; padding: 14px;
-    }
-    .category-thumb svg { width: 100%; height: 100%; }
+    .category-card img { width: 100%; height: 250px; object-fit: cover; }
     .category-body { padding: 28px; flex: 1; display: flex; flex-direction: column; }
     .category-body h3 { font-size: 1.5rem; color: var(--navy-dark); margin-bottom: 10px; }
     .category-body p { color: var(--text-muted); margin-bottom: 22px; flex: 1; }
@@ -223,16 +218,13 @@
     }
     .feature-card h3 { font-size: 1.12rem; margin-bottom: 6px; }
     .feature-card p { font-size: 0.9rem; color: var(--text-light); }
-    .lab-media {
-      position: relative; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--border-dark); background: #091a33; padding: 16px;
-    }
-    .lab-media svg { width: 100%; height: 320px; }
+    .lab-media { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border-dark); }
+    .lab-media img { width: 100%; height: 360px; object-fit: cover; }
     .lab-media-overlay {
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-dark);
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7, 19, 38, 0.85), transparent);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 24px;
     }
-    .lab-media-overlay h3 { font-size: 1.15rem; margin-bottom: 4px; }
-    .lab-media-overlay p { font-size: 0.9rem; color: var(--text-light); }
 
     /* Models Grid */
     .models-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
@@ -244,15 +236,14 @@
     }
     .model-card:hover { transform: translateY(-5px); border-color: var(--cyan); box-shadow: var(--shadow-lg); }
     .model-thumb {
-      height: 175px; background: linear-gradient(135deg, #0b1e3b, #123363);
-      display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 10px;
+      height: 165px; background: linear-gradient(135deg, #0b1e3b, #163b70);
+      display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
     }
-    .model-thumb svg { width: 100%; height: 100%; }
+    .model-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.92; }
     .model-tag {
       position: absolute; top: 10px; left: 10px;
-      background: rgba(7, 19, 38, 0.88); color: var(--cyan);
+      background: rgba(7, 19, 38, 0.82); color: var(--cyan);
       font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid rgba(0, 212, 255, 0.35);
     }
     .model-card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
     .model-card-body h3 { font-size: 1.08rem; color: var(--navy-dark); margin-bottom: 6px; }
@@ -275,82 +266,38 @@
     .page-hero h1 { font-size: 2.5rem; margin-bottom: 10px; }
     .page-hero p { color: var(--text-light); max-width: 680px; margin: 0 auto; }
 
-    /* Interactive Diagram Viewer */
-    .viewer-layout { display: grid; grid-template-columns: 1fr 350px; gap: 24px; margin-bottom: 32px; }
+    /* 3D Viewer */
+    .viewer-layout { display: grid; grid-template-columns: 1fr 330px; gap: 24px; margin-bottom: 36px; }
     .canvas-wrapper {
       background: radial-gradient(circle at center, #13315c 0%, #071326 100%);
       border-radius: 18px; border: 1px solid var(--border-dark);
-      height: 560px; position: relative; overflow: hidden; user-select: none;
+      height: 520px; position: relative; overflow: hidden;
     }
-    .diagram-viewport {
-      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-      cursor: grab; touch-action: none;
-    }
-    .diagram-viewport.panning { cursor: grabbing; }
-    .diagram-stage {
-      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
-      transform-origin: center center; transition: transform 0.12s ease-out;
-    }
-    .diagram-stage svg.edu-diagram {
-      width: 92%; height: 84%; max-width: 820px; max-height: 440px;
-      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
-    }
-
-    /* Interactive SVG Part Styling */
-    .svg-part {
-      cursor: pointer;
-      transition: filter 0.2s ease, opacity 0.2s ease, stroke-width 0.2s ease;
-    }
-    .svg-part:hover {
-      filter: brightness(1.18) drop-shadow(0 0 8px rgba(0, 212, 255, 0.7));
-    }
-    .svg-part.active {
-      stroke: #00d4ff !important;
-      stroke-width: 3.6 !important;
-      filter: brightness(1.22) drop-shadow(0 0 12px rgba(0, 212, 255, 0.95));
-    }
-    .svg-part.dimmed { opacity: 0.35; }
-    .svg-label-group { transition: opacity 0.2s ease; }
-    .svg-labels-hidden .svg-label-group { opacity: 0; pointer-events: none; }
-
+    #three-canvas-container { width: 100%; height: 100%; }
     .viewer-status {
       position: absolute; top: 14px; left: 14px;
-      background: rgba(7, 19, 38, 0.88); color: var(--cyan);
-      padding: 6px 14px; border-radius: 8px; font-size: 0.8rem;
-      font-weight: 600; border: 1px solid rgba(0, 212, 255, 0.35); z-index: 5;
-      max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .zoom-readout {
-      position: absolute; top: 14px; right: 14px;
-      background: rgba(7, 19, 38, 0.88); color: var(--white);
+      background: rgba(7, 19, 38, 0.8); color: var(--cyan);
       padding: 6px 12px; border-radius: 8px; font-size: 0.78rem;
-      font-weight: 600; border: 1px solid var(--border-dark); z-index: 5;
+      font-weight: 600; border: 1px solid rgba(0, 212, 255, 0.3); z-index: 2;
     }
     .viewer-controls-bar {
       position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
       display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-      background: rgba(7, 19, 38, 0.92); padding: 8px 12px; border-radius: 12px;
-      border: 1px solid var(--border-dark); width: 95%; max-width: 720px; z-index: 5;
+      background: rgba(7, 19, 38, 0.85); padding: 8px 12px; border-radius: 12px;
+      border: 1px solid var(--border-dark); width: 92%; max-width: 640px; z-index: 2;
     }
     .ctrl-btn {
       background: rgba(255, 255, 255, 0.1); color: var(--white);
       border: 1px solid rgba(255, 255, 255, 0.18); padding: 6px 12px;
       border-radius: 8px; font-size: 0.8rem; cursor: pointer; transition: var(--transition);
     }
-    .ctrl-btn:hover, .ctrl-btn.active { background: var(--cyan); color: var(--navy-dark); font-weight: 700; }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--cyan); color: var(--navy-dark); font-weight: 600; }
 
     .viewer-sidebar {
       background: var(--white); border-radius: 18px; border: 1px solid var(--border-light);
-      padding: 20px; box-shadow: var(--shadow); height: 560px; overflow-y: auto;
-      display: flex; flex-direction: column;
+      padding: 20px; box-shadow: var(--shadow); height: 520px; overflow-y: auto;
     }
-    .viewer-sidebar h3 { font-size: 1.1rem; color: var(--navy-dark); margin-bottom: 10px; }
-    .selected-part-banner {
-      background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid var(--blue-electric);
-      border-radius: 10px; padding: 12px; margin-bottom: 14px;
-    }
-    .selected-part-banner strong { display: block; color: var(--navy-dark); font-size: 0.95rem; margin-bottom: 4px; }
-    .selected-part-banner p { color: var(--text-muted); font-size: 0.84rem; margin: 0; }
+    .viewer-sidebar h3 { font-size: 1.1rem; color: var(--navy-dark); margin-bottom: 12px; }
     .part-btn {
       width: 100%; text-align: left; background: #f8fafc; border: 1px solid var(--border-light);
       border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; transition: var(--transition);
@@ -405,7 +352,6 @@
       .two-col-grid, .features-grid, .info-grid, .models-grid, .footer-grid { grid-template-columns: 1fr; }
       .hero h1 { font-size: 2.2rem; }
       .hero-stats { grid-template-columns: 1fr; }
-      .canvas-wrapper { height: 470px; }
     }
   </style>
 </head>
@@ -435,7 +381,7 @@
           <button type="button" class="dropdown-toggle">Resources ▾</button>
           <div class="dropdown-menu">
             <a href="#human-body" data-nav="human-body">Study Notes</a>
-            <a href="#viewer" data-open-model="brain">Diagram Viewer</a>
+            <a href="#viewer" data-open-model="brain">3D Viewer</a>
             <a href="#machines" data-nav="machines">Diagram Library</a>
           </div>
         </li>
@@ -460,9 +406,9 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="hero-badge">D.Pharm & B.Pharm Visual Platform</span>
+          <span class="hero-badge">D.Pharm & B.Pharm 3D Platform</span>
           <h1>Explore the World of Pharmacy in <span>3D</span></h1>
-          <p>Interactive diagrams of Human Anatomy and Pharmaceutical Machinery for better learning.</p>
+          <p>Interactive 3D models of Human Anatomy and Pharmaceutical Machinery for better learning.</p>
           <div class="hero-buttons">
             <a href="#categories" class="btn btn-primary">Start Exploring</a>
             <a href="#features" class="btn btn-outline">Learn More</a>
@@ -470,12 +416,14 @@
           <div class="hero-stats">
             <div class="stat-box"><strong>10+</strong><span>Human Body Systems</span></div>
             <div class="stat-box"><strong>16+</strong><span>Pharma Machines</span></div>
-            <div class="stat-box"><strong>360°</strong><span>Interactive Zoom & Pan</span></div>
+            <div class="stat-box"><strong>360°</strong><span>Interactive 3D Zoom</span></div>
           </div>
         </div>
 
         <div class="hero-visual">
-          <div class="hero-visual-card" id="heroDiagramHost"></div>
+          <div class="hero-visual-card">
+            <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80" alt="3D Human Anatomy Illustration" />
+          </div>
         </div>
       </div>
     </section>
@@ -488,16 +436,16 @@
         </div>
         <div class="two-col-grid">
           <article class="category-card">
-            <div class="category-thumb" id="catAnatomyThumb"></div>
+            <img src="https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?auto=format&fit=crop&w=900&q=80" alt="Human Body Systems" />
             <div class="category-body">
               <h3>Human Body</h3>
-              <p>Explore complete D.Pharm & B.Pharm anatomy and physiology systems with labeled diagrams and zoom-to-inspect inner organs.</p>
+              <p>Explore complete D.Pharm & B.Pharm anatomy and physiology systems with 360° interactive 3D models and zoom-to-reveal inner organs.</p>
               <button type="button" class="btn btn-primary" data-nav="human-body">Explore Now</button>
             </div>
           </article>
 
           <article class="category-card">
-            <div class="category-thumb" id="catMachinesThumb"></div>
+            <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=900&q=80" alt="Pharmaceutical Machines" />
             <div class="category-body">
               <h3>Pharmaceutical Machines</h3>
               <p>Browse industrial machinery for tablet, syrup, suspension, and sterile drug manufacturing with labeled internal working mechanisms.</p>
@@ -517,9 +465,9 @@
         <div class="features-layout">
           <div class="features-grid">
             <div class="feature-card">
-              <div class="feature-icon">SVG</div>
-              <h3>Interactive Diagram Inspection</h3>
-              <p>Click, highlight, zoom, and pan labeled structures.</p>
+              <div class="feature-icon">3D</div>
+              <h3>Interactive 3D Visualization</h3>
+              <p>See complex structures in 3D.</p>
             </div>
             <div class="feature-card">
               <div class="feature-icon">AI</div>
@@ -539,7 +487,7 @@
           </div>
 
           <div class="lab-media">
-            <div id="labDiagramHost"></div>
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80" alt="Pharmaceutical Laboratory" />
             <div class="lab-media-overlay">
               <h3>Virtual Lab Walkthrough</h3>
               <p>Inspect organs and production lines before entering a physical lab.</p>
@@ -552,8 +500,8 @@
     <section class="section" id="popular">
       <div class="container">
         <div class="section-header">
-          <h2>Popular Models</h2>
-          <p>Jump straight into high-demand anatomy and manufacturing diagrams.</p>
+          <h2>Popular 3D Models</h2>
+          <p>Jump straight into high-demand anatomy and manufacturing models.</p>
         </div>
         <div class="models-grid" id="popularModelsGrid"></div>
       </div>
@@ -563,7 +511,7 @@
       <div class="container">
         <div class="cta-box">
           <h2>Ready to Enhance Your Knowledge?</h2>
-          <p>Dive into the world of pharmacy with interactive visual learning.</p>
+          <p>Dive into the world of pharmacy with interactive 3D learning.</p>
           <button type="button" class="btn btn-primary" data-open-model="tablet-press">Start Learning Now</button>
         </div>
       </div>
@@ -575,7 +523,7 @@
     <div class="page-hero">
       <div class="container">
         <h1>Human Body Systems</h1>
-        <p>Explore the amazing structure and functions of the human body through interactive anatomical diagrams.</p>
+        <p>Explore the amazing structure and functions of the human body through interactive 3D anatomical models.</p>
       </div>
     </div>
     <div class="section">
@@ -600,38 +548,29 @@
     </div>
   </section>
 
-  <!-- ================= DIAGRAM VIEWER VIEW ================= -->
+  <!-- ================= 3D VIEWER VIEW ================= -->
   <section id="view-viewer" class="page-view">
     <div class="page-hero">
       <div class="container">
-        <h1 id="modelTitle">Loading Diagram...</h1>
-        <p id="modelCategory">PharmaVisual Interactive Diagram Viewer</p>
+        <h1 id="modelTitle">Loading 3D Model...</h1>
+        <p id="modelCategory">PharmaVisual Viewer</p>
       </div>
     </div>
     <div class="section">
       <div class="container">
         <div class="viewer-layout">
           <div class="canvas-wrapper">
-            <div class="viewer-status" id="viewerStatus">Click any labeled part to inspect</div>
-            <div class="zoom-readout" id="zoomReadout">100%</div>
-            <div class="diagram-viewport" id="diagramViewport">
-              <div class="diagram-stage" id="diagramStage"></div>
-            </div>
+            <div class="viewer-status" id="viewerStatus">Initializing WebGL...</div>
+            <div id="three-canvas-container"></div>
             <div class="viewer-controls-bar">
-              <button type="button" class="ctrl-btn" id="btnZoomIn">Zoom +</button>
-              <button type="button" class="ctrl-btn" id="btnZoomOut">Zoom -</button>
               <button type="button" class="ctrl-btn" id="btnResetView">Reset View</button>
-              <button type="button" class="ctrl-btn active" id="btnToggleLabels">Labels: ON</button>
-              <button type="button" class="ctrl-btn" id="btnInspectInner">Cross-Section Focus</button>
-              <button type="button" class="ctrl-btn" id="btnClearHighlight">Clear Highlight</button>
+              <button type="button" class="ctrl-btn" id="btnInspectInner">Inspect Inner Parts</button>
+              <button type="button" class="ctrl-btn active" id="btnToggleSpin">Auto Rotate</button>
+              <button type="button" class="ctrl-btn" id="btnAngleTop">Top Angle</button>
+              <button type="button" class="ctrl-btn" id="btnAngleSide">Side Angle</button>
             </div>
           </div>
           <aside class="viewer-sidebar">
-            <h3>Component Inspector</h3>
-            <div class="selected-part-banner" id="selectedPartBanner">
-              <strong id="selectedPartName">No component selected</strong>
-              <p id="selectedPartDesc">Click a part inside the diagram or select from the list below to highlight it.</p>
-            </div>
             <h3>Major Components</h3>
             <div id="partsList"></div>
           </aside>
@@ -653,7 +592,7 @@
               <span>Learn • Explore • Grow</span>
             </div>
           </div>
-          <p>Interactive anatomy and pharmaceutical manufacturing learning platform.</p>
+          <p>Interactive 3D anatomy and pharmaceutical manufacturing learning platform.</p>
         </div>
         <div>
           <h4>Quick Links</h4>
@@ -661,7 +600,7 @@
             <li><a data-nav="home">Home</a></li>
             <li><a data-nav="human-body">Human Body</a></li>
             <li><a data-nav="machines">Pharma Machines</a></li>
-            <li><a data-open-model="heart">Diagram Viewer</a></li>
+            <li><a data-open-model="heart">3D Viewer</a></li>
           </ul>
         </div>
         <div>
@@ -669,13 +608,13 @@
           <ul>
             <li><a data-nav="human-body">Study Notes</a></li>
             <li><a data-nav="machines">Diagram Library</a></li>
-            <li><a data-open-model="brain">Brain Diagram</a></li>
-            <li><a data-open-model="tablet-press">Tablet Press Diagram</a></li>
+            <li><a data-open-model="brain">Brain 3D</a></li>
+            <li><a data-open-model="tablet-press">Tablet Press 3D</a></li>
           </ul>
         </div>
         <div>
           <h4>Newsletter</h4>
-          <p>Get new diagrams and pharmacy notes.</p>
+          <p>Get new 3D models and pharmacy notes.</p>
           <form class="newsletter-form" id="newsletterForm">
             <input type="email" required placeholder="Enter your email" />
             <button type="submit" class="btn btn-primary">Join</button>
@@ -689,234 +628,15 @@
     </div>
   </footer>
 
+  <!-- Three.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+
   <script>
     /* =========================================================
-       1. EDUCATIONAL DATABASE & SELF-CONTAINED SVG DIAGRAMS
+       1. EDUCATIONAL DATABASE
        ========================================================= */
-    const PHARMA_SVG = {
-      heroAnatomy: `
-        <svg viewBox="0 0 420 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Human Anatomy Diagram">
-          <defs>
-            <linearGradient id="bodyGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.35"/>
-              <stop offset="100%" stop-color="#0077ff" stop-opacity="0.08"/>
-            </linearGradient>
-          </defs>
-          <rect width="420" height="460" rx="14" fill="#091a33"/>
-          <circle cx="210" cy="70" r="36" fill="url(#bodyGlow)" stroke="#00d4ff" stroke-width="2"/>
-          <path d="M188 64 Q210 42 232 64 Q236 80 210 86 Q184 80 188 64 Z" fill="#38bdf8" opacity="0.8"/>
-          <rect x="198" y="106" width="24" height="24" rx="8" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5"/>
-          <path d="M135 152 Q210 124 285 152 L270 285 Q210 302 150 285 Z" fill="url(#bodyGlow)" stroke="#38bdf8" stroke-width="2"/>
-          <ellipse cx="182" cy="195" rx="26" ry="42" fill="#0284c7" opacity="0.7" stroke="#7dd3fc" stroke-width="1.5"/>
-          <ellipse cx="238" cy="195" rx="26" ry="42" fill="#0284c7" opacity="0.7" stroke="#7dd3fc" stroke-width="1.5"/>
-          <path d="M210 176 C224 176 232 192 224 210 C216 226 198 224 194 206 C191 190 198 176 210 176 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5"/>
-          <path d="M168 242 Q204 228 226 248 Q218 274 176 270 Z" fill="#f59e0b" opacity="0.85" stroke="#fde68a" stroke-width="1.5"/>
-          <path d="M165 292 L255 292 L245 430 L218 430 L210 342 L202 430 L175 430 Z" fill="url(#bodyGlow)" stroke="#00d4ff" stroke-width="1.8"/>
-          <g fill="#e2e8f0" font-size="12" font-family="Inter, sans-serif" font-weight="600">
-            <line x1="234" y1="68" x2="310" y2="68" stroke="#00d4ff" stroke-dasharray="3 3"/>
-            <text x="315" y="72" fill="#00d4ff">Brain</text>
-            <line x1="226" y1="198" x2="310" y2="155" stroke="#fca5a5" stroke-dasharray="3 3"/>
-            <text x="315" y="159" fill="#fca5a5">Heart</text>
-            <line x1="264" y1="195" x2="310" y2="212" stroke="#7dd3fc" stroke-dasharray="3 3"/>
-            <text x="315" y="216" fill="#7dd3fc">Lungs</text>
-            <line x1="220" y1="258" x2="310" y2="275" stroke="#fde68a" stroke-dasharray="3 3"/>
-            <text x="315" y="279" fill="#fde68a">GI Tract</text>
-          </g>
-        </svg>
-      `,
-      labWalkthrough: `
-        <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pharmaceutical Lab Diagram">
-          <rect width="560" height="320" rx="12" fill="#0c2242"/>
-          <rect x="40" y="60" width="150" height="170" rx="10" fill="#163866" stroke="#00d4ff" stroke-width="2"/>
-          <circle cx="115" cy="125" r="36" fill="#0077ff" opacity="0.45" stroke="#7dd3fc" stroke-width="2"/>
-          <rect x="230" y="95" width="120" height="135" rx="10" fill="#163866" stroke="#38bdf8" stroke-width="2"/>
-          <rect x="255" y="60" width="70" height="35" rx="6" fill="#0284c7"/>
-          <rect x="390" y="75" width="130" height="155" rx="10" fill="#163866" stroke="#00d4ff" stroke-width="2"/>
-          <line x1="40" y1="250" x2="520" y2="250" stroke="#00d4ff" stroke-width="3"/>
-          <text x="115" y="282" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">Granulation</text>
-          <text x="290" y="282" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">Compression</text>
-          <text x="455" y="282" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="600">QC & Coating</text>
-        </svg>
-      `,
-      parts: {
-        brain: `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <g class="svg-part" data-part="0">
-              <path d="M235 205 C215 120 300 62 415 66 C535 70 605 130 595 215 C588 265 535 284 470 282 L310 280 C265 278 245 250 235 205 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="2.5"/>
-              <path d="M280 130 Q330 105 375 135 M395 112 Q455 92 505 128 M315 190 Q385 165 455 192 M475 168 Q530 155 560 195" fill="none" stroke="#9d174d" stroke-width="3" stroke-linecap="round"/>
-            </g>
-            <g class="svg-part" data-part="1">
-              <path d="M465 282 C525 274 585 300 578 340 C570 374 510 378 468 348 C452 335 452 296 465 282 Z" fill="#c084fc" stroke="#e9d5ff" stroke-width="2.5"/>
-              <path d="M475 305 H565 M482 325 H558" stroke="#581c87" stroke-width="2.5"/>
-            </g>
-            <g class="svg-part" data-part="2">
-              <path d="M385 280 L452 280 L446 408 L398 408 Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5"/>
-            </g>
-            <g class="svg-part" data-part="3">
-              <ellipse cx="385" cy="225" rx="58" ry="34" fill="#fbbf24" stroke="#fef3c7" stroke-width="2.5"/>
-            </g>
-            <g class="svg-label-group" fill="#e2e8f0" font-size="14" font-weight="600">
-              <polyline points="265,120 175,78 105,78" fill="none" stroke="#00d4ff" stroke-width="2"/>
-              <text x="20" y="83" fill="#00d4ff">Cerebrum</text>
-              <polyline points="385,225 180,225 105,225" fill="none" stroke="#fde68a" stroke-width="2"/>
-              <text x="20" y="230" fill="#fde68a">Thalamus</text>
-              <polyline points="555,326 645,326 680,326" fill="none" stroke="#e9d5ff" stroke-width="2"/>
-              <text x="685" y="331" fill="#e9d5ff">Cerebellum</text>
-              <polyline points="446,380 645,395 680,395" fill="none" stroke="#bae6fd" stroke-width="2"/>
-              <text x="685" y="400" fill="#bae6fd">Brainstem</text>
-            </g>
-          </svg>
-        `,
-        heart: `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <rect x="355" y="35" width="34" height="125" rx="14" fill="#3b82f6" stroke="#bfdbfe" stroke-width="2"/>
-            <path class="svg-part" data-part="0" d="M315 160 C315 120 385 118 395 165 L395 225 L318 225 Z" fill="#60a5fa" stroke="#dbeafe" stroke-width="2.5"/>
-            <path class="svg-part" data-part="1" d="M318 225 L395 225 L402 355 C355 375 315 330 318 225 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="2.5"/>
-            <path class="svg-part" data-part="2" d="M405 160 C425 118 495 122 492 175 L492 225 L405 225 Z" fill="#f87171" stroke="#fecaca" stroke-width="2.5"/>
-            <path class="svg-part" data-part="3" d="M405 225 L492 225 C505 335 458 388 408 362 Z" fill="#dc2626" stroke="#fca5a5" stroke-width="2.5"/>
-            <line x1="400" y1="158" x2="400" y2="362" stroke="#091a33" stroke-width="5"/>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="325,180 200,110 110,110" fill="none" stroke="#93c5fd" stroke-width="2"/>
-              <text x="18" y="115" fill="#93c5fd">Right Atrium</text>
-              <polyline points="335,305 200,325 110,325" fill="none" stroke="#60a5fa" stroke-width="2"/>
-              <text x="18" y="330" fill="#60a5fa">Right Ventricle</text>
-              <polyline points="485,182 610,110 680,110" fill="none" stroke="#fecaca" stroke-width="2"/>
-              <text x="685" y="115" fill="#fecaca">Left Atrium</text>
-              <polyline points="480,315 610,335 680,335" fill="none" stroke="#fca5a5" stroke-width="2"/>
-              <text x="685" y="340" fill="#fca5a5">Left Ventricle</text>
-            </g>
-          </svg>
-        `,
-        lungs: `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <rect class="svg-part" data-part="0" x="378" y="45" width="44" height="135" rx="10" fill="#e2e8f0" stroke="#00d4ff" stroke-width="2.5"/>
-            <g class="svg-part" data-part="1">
-              <path d="M400 175 L310 235 M400 175 L490 235" stroke="#38bdf8" stroke-width="14" stroke-linecap="round"/>
-            </g>
-            <path class="svg-part" data-part="2" d="M362 185 C270 185 215 265 225 365 C232 405 318 408 362 375 Z" fill="#fb7185" stroke="#fecdd3" stroke-width="2.5"/>
-            <path class="svg-part" data-part="3" d="M438 185 C530 185 585 265 575 365 C568 405 482 408 438 375 Z" fill="#f43f5e" stroke="#fda4af" stroke-width="2.5"/>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="378,95 210,95 125,95" fill="none" stroke="#00d4ff" stroke-width="2"/>
-              <text x="35" y="100" fill="#00d4ff">Trachea</text>
-              <polyline points="325,225 210,225 125,225" fill="none" stroke="#7dd3fc" stroke-width="2"/>
-              <text x="35" y="230" fill="#7dd3fc">Bronchi</text>
-              <polyline points="260,330 185,355 125,355" fill="none" stroke="#fecdd3" stroke-width="2"/>
-              <text x="35" y="360" fill="#fecdd3">Alveoli</text>
-              <polyline points="565,305 645,305 680,305" fill="none" stroke="#fda4af" stroke-width="2"/>
-              <text x="685" y="310" fill="#fda4af">Pleura</text>
-            </g>
-          </svg>
-        `,
-        kidney: `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <path class="svg-part" data-part="0" d="M310 85 C215 85 195 220 225 320 C250 385 350 385 390 325 C415 285 365 245 365 210 C365 170 405 85 310 85 Z" fill="#b45309" stroke="#fde68a" stroke-width="3"/>
-            <path class="svg-part" data-part="1" d="M305 125 C252 125 238 220 258 295 C275 340 340 340 362 295 C342 260 330 230 335 190 Z" fill="#d97706" stroke="#fef3c7" stroke-width="2"/>
-            <path class="svg-part" data-part="2" d="M368 185 L428 215 L368 258 Z" fill="#fbbf24" stroke="#ffffff" stroke-width="2"/>
-            <path class="svg-part" data-part="3" d="M428 215 Q468 285 452 410" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round"/>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="235,155 150,115 95,115" fill="none" stroke="#fde68a" stroke-width="2"/>
-              <text x="15" y="120" fill="#fde68a">Renal Cortex</text>
-              <polyline points="285,260 150,275 95,275" fill="none" stroke="#fef3c7" stroke-width="2"/>
-              <text x="15" y="280" fill="#fef3c7">Renal Medulla</text>
-              <polyline points="402,218 575,180 650,180" fill="none" stroke="#ffffff" stroke-width="2"/>
-              <text x="655" y="185" fill="#ffffff">Renal Pelvis</text>
-              <polyline points="455,345 575,345 650,345" fill="none" stroke="#38bdf8" stroke-width="2"/>
-              <text x="655" y="350" fill="#38bdf8">Ureter</text>
-            </g>
-          </svg>
-        `,
-        liver: `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <path class="svg-part" data-part="0" d="M220 135 C340 105 495 110 585 185 C625 225 570 305 465 305 L385 255 Z" fill="#991b1b" stroke="#fca5a5" stroke-width="2.5"/>
-            <path class="svg-part" data-part="1" d="M220 135 L385 255 C325 315 225 320 198 250 C186 215 198 165 220 135 Z" fill="#b91c1c" stroke="#fecaca" stroke-width="2.5"/>
-            <ellipse class="svg-part" data-part="2" cx="430" cy="318" rx="38" ry="24" fill="#22c55e" stroke="#bbf7d0" stroke-width="2.5"/>
-            <path class="svg-part" data-part="3" d="M368 255 L415 298" stroke="#38bdf8" stroke-width="14" stroke-linecap="round"/>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="525,180 635,120 685,120" fill="none" stroke="#fca5a5" stroke-width="2"/>
-              <text x="690" y="125" fill="#fca5a5">Right Lobe</text>
-              <polyline points="235,235 140,210 95,210" fill="none" stroke="#fecaca" stroke-width="2"/>
-              <text x="20" y="215" fill="#fecaca">Left Lobe</text>
-              <polyline points="430,342 430,395 520,395" fill="none" stroke="#bbf7d0" stroke-width="2"/>
-              <text x="526" y="400" fill="#bbf7d0">Gallbladder</text>
-              <polyline points="392,276 235,375 160,375" fill="none" stroke="#38bdf8" stroke-width="2"/>
-              <text x="45" y="380" fill="#38bdf8">Portal Vein</text>
-            </g>
-          </svg>
-        `,
-        stomach: `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <rect x="315" y="35" width="38" height="90" rx="8" fill="#cbd5e1"/>
-            <path class="svg-part" data-part="0" d="M315 125 C340 100 455 100 505 165 L430 205 L315 180 Z" fill="#fb923c" stroke="#fed7aa" stroke-width="2.5"/>
-            <path class="svg-part" data-part="1" d="M315 180 L485 185 C535 270 485 375 365 370 C285 366 268 275 315 180 Z" fill="#ea580c" stroke="#ffedd5" stroke-width="2.5"/>
-            <path class="svg-part" data-part="2" d="M450 328 L575 335 L575 385 L425 368 Z" fill="#c2410c" stroke="#fdba74" stroke-width="2.5"/>
-            <g class="svg-part" data-part="3" stroke="#fef08a" stroke-width="3" fill="none">
-              <path d="M345 215 Q395 235 445 215"/>
-              <path d="M335 255 Q395 280 455 255"/>
-              <path d="M345 298 Q395 318 445 298"/>
-            </g>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="468,145 585,105 660,105" fill="none" stroke="#fed7aa" stroke-width="2"/>
-              <text x="665" y="110" fill="#fed7aa">Fundus</text>
-              <polyline points="325,250 185,220 115,220" fill="none" stroke="#ffedd5" stroke-width="2"/>
-              <text x="35" y="225" fill="#ffedd5">Body</text>
-              <polyline points="415,278 185,335 115,335" fill="none" stroke="#fef08a" stroke-width="2"/>
-              <text x="35" y="340" fill="#fef08a">Rugae</text>
-              <polyline points="555,360 620,360 660,360" fill="none" stroke="#fdba74" stroke-width="2"/>
-              <text x="665" y="365" fill="#fdba74">Pylorus</text>
-            </g>
-          </svg>
-        `,
-        "tablet-press": `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <polygon class="svg-part" data-part="0" points="230,45 360,45 315,155 275,155" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5"/>
-            <rect class="svg-part" data-part="1" x="380" y="210" width="140" height="42" rx="6" fill="#0284c7" stroke="#7dd3fc" stroke-width="2.5"/>
-            <g class="svg-part" data-part="2">
-              <rect x="415" y="110" width="70" height="92" rx="6" fill="#cbd5e1" stroke="#ffffff" stroke-width="2"/>
-              <rect x="415" y="260" width="70" height="92" rx="6" fill="#94a3b8" stroke="#e2e8f0" stroke-width="2"/>
-            </g>
-            <circle class="svg-part" data-part="3" cx="450" cy="231" r="108" fill="none" stroke="#00d4ff" stroke-width="3" stroke-dasharray="10 6"/>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="245,95 150,95 95,95" fill="none" stroke="#bae6fd" stroke-width="2"/>
-              <text x="20" y="100" fill="#bae6fd">Hopper</text>
-              <polyline points="450,145 615,120 675,120" fill="none" stroke="#ffffff" stroke-width="2"/>
-              <text x="680" y="125" fill="#ffffff">Punches</text>
-              <polyline points="520,231 615,231 675,231" fill="none" stroke="#7dd3fc" stroke-width="2"/>
-              <text x="680" y="236" fill="#7dd3fc">Die Cavity</text>
-              <polyline points="535,310 615,345 675,345" fill="none" stroke="#00d4ff" stroke-width="2"/>
-              <text x="680" y="350" fill="#00d4ff">Turret</text>
-            </g>
-          </svg>
-        `,
-        "capsule-filling": `
-          <svg class="edu-diagram" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg">
-            <rect width="800" height="440" rx="12" fill="#091a33"/>
-            <rect class="svg-part" data-part="0" x="155" y="65" width="145" height="95" rx="12" fill="#0077ff" stroke="#7dd3fc" stroke-width="2.5"/>
-            <rect class="svg-part" data-part="1" x="210" y="185" width="150" height="54" rx="10" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
-            <rect class="svg-part" data-part="2" x="395" y="175" width="135" height="95" rx="10" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2.5"/>
-            <rect class="svg-part" data-part="3" x="555" y="210" width="115" height="125" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
-            <path d="M300 112 H375 V175" fill="none" stroke="#00d4ff" stroke-width="3" stroke-dasharray="6 4"/>
-            <g class="svg-label-group" font-size="14" font-weight="600">
-              <polyline points="228,65 228,38 140,38" fill="none" stroke="#7dd3fc" stroke-width="2"/>
-              <text x="20" y="43" fill="#7dd3fc">Capsule Hopper</text>
-              <polyline points="210,212 110,212 70,212" fill="none" stroke="#e0f2fe" stroke-width="2"/>
-              <text x="15" y="217" fill="#e0f2fe">Rectifier</text>
-              <polyline points="462,175 462,115 560,115" fill="none" stroke="#bae6fd" stroke-width="2"/>
-              <text x="566" y="120" fill="#bae6fd">Dosing Disc</text>
-              <polyline points="612,335 612,385 505,385" fill="none" stroke="#93c5fd" stroke-width="2"/>
-              <text x="360" y="390" fill="#93c5fd">Locking Station</text>
-            </g>
-          </svg>
-        `
-      }
-    };
-
     const PHARMA_DATA = {
       bodySystems: [
         { id: "skeletal-system", name: "Skeletal System", desc: "Bones, cartilage, and joints providing structure and protection.", modelId: "brain" },
@@ -939,6 +659,8 @@
       models: {
         brain: {
           id: "brain", name: "Human Brain", category: "Human Body • Nervous System", type: "anatomy",
+          modelFile: "assets/models/brain.glb",
+          image: "https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=800&q=80",
           intro: "The brain is the control center of the central nervous system, coordinating thought, memory, emotion, touch, motor skills, and breathing.",
           location: "Inside the cranial cavity (skull), protected by meninges and cerebrospinal fluid.",
           structure: "Composed of the cerebrum, cerebellum, and brainstem with billions of interconnected neurons.",
@@ -953,6 +675,8 @@
         },
         heart: {
           id: "heart", name: "Human Heart", category: "Human Body • Circulatory System", type: "anatomy",
+          modelFile: "assets/models/heart.glb",
+          image: "https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?auto=format&fit=crop&w=800&q=80",
           intro: "The heart is a muscular four-chambered organ responsible for pumping blood continuously throughout the circulatory system.",
           location: "Mediastinum of the thoracic cavity, slightly to the left of the midline.",
           structure: "Two upper atria, two lower ventricles, four valves, and a muscular wall called the myocardium.",
@@ -967,6 +691,8 @@
         },
         lungs: {
           id: "lungs", name: "Human Lungs", category: "Human Body • Respiratory System", type: "anatomy",
+          modelFile: "assets/models/lungs.glb",
+          image: "https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?auto=format&fit=crop&w=800&q=80",
           intro: "The lungs are spongy, air-filled paired organs essential for respiration and gas exchange.",
           location: "Inside the thoracic cavity on either side of the heart, protected by the rib cage.",
           structure: "The right lung has 3 lobes and the left lung has 2 lobes to accommodate the heart.",
@@ -981,6 +707,8 @@
         },
         kidney: {
           id: "kidney", name: "Human Kidney", category: "Human Body • Urinary System", type: "anatomy",
+          modelFile: "assets/models/kidney.glb",
+          image: "https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=800&q=80",
           intro: "Kidneys are bean-shaped organs that filter metabolic waste and maintain fluid and electrolyte balance.",
           location: "Retroperitoneal space on the posterior abdominal wall (T12–L3 level).",
           structure: "Outer renal cortex, inner renal medulla, renal pelvis, and roughly 1 million nephrons per kidney.",
@@ -995,6 +723,8 @@
         },
         liver: {
           id: "liver", name: "Human Liver", category: "Human Body • Digestive System", type: "anatomy",
+          modelFile: "assets/models/liver.glb",
+          image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80",
           intro: "The liver is the largest internal organ and metabolic gland, playing a key role in drug metabolism.",
           location: "Right upper quadrant of the abdomen, just below the diaphragm.",
           structure: "Divided into right and left lobes composed of hexagonal hepatic lobules.",
@@ -1009,6 +739,8 @@
         },
         stomach: {
           id: "stomach", name: "Human Stomach", category: "Human Body • Digestive System", type: "anatomy",
+          modelFile: "assets/models/stomach.glb",
+          image: "https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=800&q=80",
           intro: "The stomach is a J-shaped muscular organ that performs mechanical and chemical digestion.",
           location: "Upper left abdomen between the esophagus and duodenum.",
           structure: "Consists of cardia, fundus, body, and pylorus with three smooth muscle layers.",
@@ -1022,7 +754,9 @@
           ]
         },
         "tablet-press": {
-          id: "tablet-press", name: "Rotary Tablet Press Machine", category: "Pharmaceutical Machines • Tablet Making", type: "machine",
+          id: "tablet-press", name: "Tablet Press Machine", category: "Pharmaceutical Machines • Tablet Making", type: "machine",
+          modelFile: "assets/models/tablet-press.glb",
+          image: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80",
           intro: "A rotary tablet press compresses pharmaceutical granules into uniform solid tablets at high speed.",
           principle: "Operates on mechanical compression using upper and lower punches inside a die cavity under pressure.",
           applications: "Mass production of uncoated, chewable, effervescent, and core tablets in pharma industries.",
@@ -1036,6 +770,8 @@
         },
         "capsule-filling": {
           id: "capsule-filling", name: "Capsule Filling Machine", category: "Pharmaceutical Machines • Tablet & Capsule", type: "machine",
+          modelFile: "assets/models/capsule-filling.glb",
+          image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80",
           intro: "Automatically separates empty hard gelatin capsules, fills them with powder/pellets, and locks them.",
           principle: "Uses vacuum rectification, dosing discs/pins, and mechanical locking stations in continuous rotation.",
           applications: "Filling powder, granules, or pellets into hard gelatin or HPMC capsules (sizes 000 to 5).",
@@ -1051,18 +787,10 @@
     };
 
     /* =========================================================
-       2. VIEW SWITCHER, DIAGRAM RENDERER & ZOOM/PAN ENGINE
+       2. VIEW SWITCHER & RENDERERS
        ========================================================= */
-    let activeModelId = 'heart';
-    let selectedPartIndex = null;
-    let labelsVisible = true;
-    let crossSectionFocus = false;
-    let zoomLevel = 1;
-    let panX = 0;
-    let panY = 0;
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
+    let currentScene = null, currentRenderer = null, currentCamera = null, currentControls = null;
+    let currentRootGroup = null, currentPartMeshes = [], autoRotate = true, exploded = false, animId = null;
 
     function showView(viewName) {
       document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
@@ -1075,83 +803,11 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function applyTransform() {
-      const stage = document.getElementById('diagramStage');
-      const readout = document.getElementById('zoomReadout');
-      if (stage) {
-        stage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
-      }
-      if (readout) {
-        readout.textContent = `${Math.round(zoomLevel * 100)}%`;
-      }
-    }
-
-    function resetViewerTransform() {
-      zoomLevel = 1;
-      panX = 0;
-      panY = 0;
-      applyTransform();
-    }
-
-    function highlightComponent(index) {
-      const model = PHARMA_DATA.models[activeModelId] || PHARMA_DATA.models.heart;
-      selectedPartIndex = index;
-
-      const stage = document.getElementById('diagramStage');
-      const parts = stage ? stage.querySelectorAll('.svg-part') : [];
-      parts.forEach(el => {
-        const pIdx = Number(el.dataset.part);
-        el.classList.toggle('active', index !== null && pIdx === index);
-        el.classList.toggle('dimmed', crossSectionFocus && index !== null && pIdx !== index);
-      });
-
-      document.querySelectorAll('.part-btn').forEach((btn, i) => {
-        btn.classList.toggle('active', index !== null && i === index);
-      });
-
-      const nameEl = document.getElementById('selectedPartName');
-      const descEl = document.getElementById('selectedPartDesc');
-      const statusEl = document.getElementById('viewerStatus');
-
-      if (index !== null && model.parts[index]) {
-        const part = model.parts[index];
-        if (nameEl) nameEl.textContent = part.name;
-        if (descEl) descEl.textContent = part.desc;
-        if (statusEl) statusEl.textContent = `Highlighted: ${part.name}`;
-      } else {
-        if (nameEl) nameEl.textContent = 'No component selected';
-        if (descEl) descEl.textContent = 'Click a part inside the diagram or select from the list below to highlight it.';
-        if (statusEl) statusEl.textContent = `${model.name} — Click any part to inspect`;
-      }
-    }
-
     function openModelViewer(modelId) {
       const model = PHARMA_DATA.models[modelId] || PHARMA_DATA.models.heart;
-      activeModelId = model.id;
-      selectedPartIndex = null;
-      crossSectionFocus = false;
-      labelsVisible = true;
-      resetViewerTransform();
-
       showView('viewer');
       document.getElementById('modelTitle').textContent = model.name;
       document.getElementById('modelCategory').textContent = model.category;
-
-      const stage = document.getElementById('diagramStage');
-      stage.classList.remove('svg-labels-hidden');
-      stage.innerHTML = PHARMA_SVG.parts[model.id] || PHARMA_SVG.parts.heart;
-
-      stage.querySelectorAll('.svg-part').forEach(el => {
-        el.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          highlightComponent(Number(el.dataset.part));
-        });
-      });
-
-      const btnLabels = document.getElementById('btnToggleLabels');
-      const btnInner = document.getElementById('btnInspectInner');
-      if (btnLabels) { btnLabels.textContent = 'Labels: ON'; btnLabels.classList.add('active'); }
-      if (btnInner) { btnInner.classList.remove('active'); }
 
       const partsListEl = document.getElementById('partsList');
       partsListEl.innerHTML = model.parts.map((part, idx) => `
@@ -1176,21 +832,73 @@
           <div class="info-card"><h3>Functions & Extra Knowledge</h3><p>${model.functions}</p><p style="margin-top:8px;"><strong>Note:</strong> ${model.extra}</p></div>
         `;
 
-      highlightComponent(null);
+      initThreeViewer(model);
     }
 
-    function renderStaticDiagrams() {
-      const heroHost = document.getElementById('heroDiagramHost');
-      if (heroHost) heroHost.innerHTML = PHARMA_SVG.heroAnatomy;
+    function initThreeViewer(model) {
+      const container = document.getElementById('three-canvas-container');
+      const statusEl = document.getElementById('viewerStatus');
+      if (!container || typeof THREE === 'undefined') return;
 
-      const labHost = document.getElementById('labDiagramHost');
-      if (labHost) labHost.innerHTML = PHARMA_SVG.labWalkthrough;
+      if (animId) cancelAnimationFrame(animId);
+      container.innerHTML = '';
+      currentPartMeshes = [];
+      exploded = false;
+      autoRotate = true;
+      document.getElementById('btnInspectInner')?.classList.remove('active');
+      document.getElementById('btnToggleSpin')?.classList.add('active');
 
-      const catAnatomy = document.getElementById('catAnatomyThumb');
-      if (catAnatomy) catAnatomy.innerHTML = PHARMA_SVG.parts.heart;
+      currentScene = new THREE.Scene();
+      currentCamera = new THREE.PerspectiveCamera(45, (container.clientWidth || 600) / (container.clientHeight || 500), 0.1, 100);
+      currentCamera.position.set(0, 1.2, 4.8);
 
-      const catMachines = document.getElementById('catMachinesThumb');
-      if (catMachines) catMachines.innerHTML = PHARMA_SVG.parts['tablet-press'];
+      currentRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      currentRenderer.setSize(container.clientWidth || 600, container.clientHeight || 500);
+      currentRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(currentRenderer.domElement);
+
+      currentControls = new THREE.OrbitControls(currentCamera, currentRenderer.domElement);
+      currentControls.enableDamping = true;
+      currentControls.dampingFactor = 0.06;
+
+      currentScene.add(new THREE.AmbientLight(0xffffff, 0.9));
+      const keyLight = new THREE.DirectionalLight(0x00d4ff, 1.4);
+      keyLight.position.set(4, 6, 5);
+      currentScene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x3b82f6, 0.9);
+      rimLight.position.set(-4, -2, -4);
+      currentScene.add(rimLight);
+
+      currentRootGroup = new THREE.Group();
+      const colors = [0x00d4ff, 0x2563eb, 0x38bdf8, 0x60a5fa];
+      model.parts.forEach((part, i) => {
+        const geo = model.type === 'machine'
+          ? new THREE.CylinderGeometry(0.45, 0.45, 0.9, 24)
+          : new THREE.SphereGeometry(0.55, 28, 28);
+        const mat = new THREE.MeshStandardMaterial({
+          color: colors[i % colors.length],
+          roughness: 0.35,
+          metalness: model.type === 'machine' ? 0.65 : 0.15
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        const angle = (i / model.parts.length) * Math.PI * 2;
+        const basePos = new THREE.Vector3(Math.cos(angle) * 0.95, ((i % 2) - 0.5) * 0.55, Math.sin(angle) * 0.95);
+        mesh.position.copy(basePos);
+        mesh.userData = { basePos, partName: part.name };
+        currentRootGroup.add(mesh);
+        currentPartMeshes.push(mesh);
+      });
+      currentScene.add(currentRootGroup);
+      statusEl.textContent = `Interactive 3D Assembly (${model.name}) — Drag to Rotate, Scroll to Zoom`;
+
+      function animate() {
+        animId = requestAnimationFrame(animate);
+        if (autoRotate && currentRootGroup) currentRootGroup.rotation.y += 0.006;
+        currentControls.update();
+        currentRenderer.render(currentScene, currentCamera);
+      }
+      animate();
     }
 
     function renderGrids() {
@@ -1200,48 +908,40 @@
         return `
           <article class="model-card">
             <div class="model-thumb">
-              ${PHARMA_SVG.parts[m.id] || ''}
+              <img src="${m.image}" alt="${m.name}" loading="lazy" />
               <span class="model-tag">${m.type === 'machine' ? 'Machine' : 'Anatomy'}</span>
             </div>
             <div class="model-card-body">
               <h3>${m.name}</h3>
               <p>${m.intro}</p>
-              <button type="button" class="btn btn-dark" data-open-model="${m.id}">Open Diagram</button>
+              <button type="button" class="btn btn-dark" data-open-model="${m.id}">Open 3D Viewer</button>
             </div>
           </article>`;
       }).join('');
 
       document.getElementById('bodySystemsGrid').innerHTML = PHARMA_DATA.bodySystems.map(sys => `
         <article class="model-card">
-          <div class="model-thumb">
-            ${PHARMA_SVG.parts[sys.modelId] || ''}
-            <span class="model-tag">System</span>
-          </div>
           <div class="model-card-body">
             <h3>${sys.name}</h3>
             <p>${sys.desc}</p>
-            <button type="button" class="btn btn-primary" data-open-model="${sys.modelId}">Explore Diagram</button>
+            <button type="button" class="btn btn-primary" data-open-model="${sys.modelId}">Explore 3D Model</button>
           </div>
         </article>`).join('');
 
       document.getElementById('machineCategoriesGrid').innerHTML = PHARMA_DATA.machineCategories.map(cat => `
         <article class="category-card">
-          <div class="category-thumb">
-            ${PHARMA_SVG.parts[cat.modelId] || ''}
-          </div>
           <div class="category-body">
             <h3>${cat.name}</h3>
             <p>${cat.desc}</p>
-            <button type="button" class="btn btn-primary" data-open-model="${cat.modelId}">Inspect Machine</button>
+            <button type="button" class="btn btn-primary" data-open-model="${cat.modelId}">Inspect 3D Machine</button>
           </div>
         </article>`).join('');
     }
 
     /* =========================================================
-       3. EVENTS, SEARCH & VIEWER CONTROLS
+       3. EVENTS, SEARCH & CONTROLS
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
-      renderStaticDiagrams();
       renderGrids();
 
       document.addEventListener('click', (e) => {
@@ -1259,8 +959,15 @@
         }
         const partBtn = e.target.closest('.part-btn');
         if (partBtn) {
-          highlightComponent(Number(partBtn.dataset.partIndex));
-          return;
+          const idx = Number(partBtn.dataset.partIndex);
+          currentPartMeshes.forEach((mesh, i) => {
+            const active = i === idx;
+            mesh.material.emissive.setHex(active ? 0x00d4ff : 0x000000);
+            mesh.material.emissiveIntensity = active ? 0.45 : 0;
+            mesh.scale.setScalar(active ? 1.16 : 1);
+          });
+          document.querySelectorAll('.part-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+          document.getElementById('viewerStatus').textContent = `Selected: ${partBtn.querySelector('strong').textContent}`;
         }
         if (!e.target.closest('.dropdown')) {
           document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
@@ -1294,10 +1001,6 @@
         ...PHARMA_DATA.bodySystems.map(s => ({
           title: s.name, subtitle: 'Human Body System', nav: 'human-body',
           keywords: `${s.name} ${s.desc}`.toLowerCase()
-        })),
-        ...PHARMA_DATA.machineCategories.map(c => ({
-          title: c.name, subtitle: 'Pharmaceutical Machine Category', nav: 'machines',
-          keywords: `${c.name} ${c.desc}`.toLowerCase()
         }))
       ];
 
@@ -1311,68 +1014,47 @@
         resultsBox.classList.add('active');
       });
 
-      // Zoom & Pan Controls
-      const viewport = document.getElementById('diagramViewport');
-      document.getElementById('btnZoomIn')?.addEventListener('click', () => {
-        zoomLevel = Math.min(2.8, Number((zoomLevel + 0.25).toFixed(2)));
-        applyTransform();
-      });
-      document.getElementById('btnZoomOut')?.addEventListener('click', () => {
-        zoomLevel = Math.max(0.75, Number((zoomLevel - 0.25).toFixed(2)));
-        applyTransform();
-      });
+      // 3D Viewer Control Buttons
       document.getElementById('btnResetView')?.addEventListener('click', () => {
-        resetViewerTransform();
-      });
-      document.getElementById('btnToggleLabels')?.addEventListener('click', (e) => {
-        labelsVisible = !labelsVisible;
-        document.getElementById('diagramStage')?.classList.toggle('svg-labels-hidden', !labelsVisible);
-        e.currentTarget.textContent = labelsVisible ? 'Labels: ON' : 'Labels: OFF';
-        e.currentTarget.classList.toggle('active', labelsVisible);
+        if (!currentCamera || !currentControls) return;
+        currentCamera.position.set(0, 1.2, 4.8);
+        currentControls.target.set(0, 0, 0);
+        currentControls.update();
       });
       document.getElementById('btnInspectInner')?.addEventListener('click', (e) => {
-        crossSectionFocus = !crossSectionFocus;
-        e.currentTarget.classList.toggle('active', crossSectionFocus);
-        highlightComponent(selectedPartIndex);
+        exploded = !exploded;
+        e.currentTarget.classList.toggle('active', exploded);
+        currentPartMeshes.forEach(mesh => {
+          mesh.position.copy(exploded ? mesh.userData.basePos.clone().multiplyScalar(1.85) : mesh.userData.basePos);
+        });
       });
-      document.getElementById('btnClearHighlight')?.addEventListener('click', () => {
-        crossSectionFocus = false;
-        document.getElementById('btnInspectInner')?.classList.remove('active');
-        highlightComponent(null);
+      document.getElementById('btnToggleSpin')?.addEventListener('click', (e) => {
+        autoRotate = !autoRotate;
+        e.currentTarget.classList.toggle('active', autoRotate);
       });
-
-      viewport?.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.15 : -0.15;
-        zoomLevel = Math.min(2.8, Math.max(0.75, Number((zoomLevel + delta).toFixed(2))));
-        applyTransform();
-      }, { passive: false });
-
-      viewport?.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.svg-part')) return;
-        isDragging = true;
-        dragStartX = e.clientX - panX;
-        dragStartY = e.clientY - panY;
-        viewport.classList.add('panning');
+      document.getElementById('btnAngleTop')?.addEventListener('click', () => {
+        if (!currentCamera || !currentControls) return;
+        currentCamera.position.set(0, 5.2, 0.4);
+        currentControls.update();
       });
-
-      window.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        panX = e.clientX - dragStartX;
-        panY = e.clientY - dragStartY;
-        applyTransform();
-      });
-
-      window.addEventListener('pointerup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        viewport?.classList.remove('panning');
+      document.getElementById('btnAngleSide')?.addEventListener('click', () => {
+        if (!currentCamera || !currentControls) return;
+        currentCamera.position.set(5.0, 0.8, 0);
+        currentControls.update();
       });
 
       document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         alert('Subscribed to PharmaVisual updates.');
         e.target.reset();
+      });
+
+      window.addEventListener('resize', () => {
+        const container = document.getElementById('three-canvas-container');
+        if (!container || !currentCamera || !currentRenderer || !container.clientWidth) return;
+        currentCamera.aspect = container.clientWidth / container.clientHeight;
+        currentCamera.updateProjectionMatrix();
+        currentRenderer.setSize(container.clientWidth, container.clientHeight);
       });
     });
   </script>
