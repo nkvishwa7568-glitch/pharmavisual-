@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaVisual — Interactive 3D Modal Diagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy-dark: #071326;
+      --navy-main: #0b1e3b;
+      --navy-card: #102a52;
+      --blue-electric: #0077ff;
+      --cyan: #00d4ff;
+      --bg-light: #f4f8fc;
+      --white: #ffffff;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --text-light: #cbd5e1;
+      --border-light: #e2e8f0;
+      --border-dark: rgba(255, 255, 255, 0.14);
+      --radius: 16px;
+      --shadow-lg: 0 24px 60px rgba(7, 19, 38, 0.35);
+      --transition: all 0.22s ease;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #0d2b56 0%, var(--navy-dark) 70%);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+
+    /* Launcher Demo Strip */
+    .launcher-shell {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(11, 30, 59, 0.85);
+      border: 1px solid var(--border-dark);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+    }
+    .launcher-shell p { color: var(--text-light); margin: 8px 0 22px; }
+    .model-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .chip-btn:hover {
+      background: linear-gradient(135deg, var(--blue-electric), var(--cyan));
+      color: var(--white);
+      border-color: transparent;
+      transform: translateY(-2px);
+    }
+
+    /* 3D Modal Overlay */
+    .pv-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 10, 22, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .pv-modal-backdrop.open { display: flex; }
+
+    .pv-modal {
+      width: 100%;
+      max-width: 1120px;
+      max-height: 92vh;
+      background: var(--navy-main);
+      border: 1px solid var(--border-dark);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pv-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      background: var(--navy-dark);
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .pv-modal-title span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .pv-modal-title h2 { font-size: 1.25rem; }
+
+    .pv-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-dark);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .pv-close-btn:hover { background: #ef4444; border-color: #ef4444; }
+
+    .pv-modal-body {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 3D Stage */
+    .pv-stage-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #18447d 0%, #071326 75%);
+      min-height: 460px;
+      overflow: hidden;
+      user-select: none;
+    }
+    #pvThreeCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #pvThreeCanvas:active { cursor: grabbing; }
+
+    .pv-hud-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(7, 19, 38, 0.85);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .pv-label-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .pv-label-layer.hidden { display: none; }
+    .pv-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(7, 19, 38, 0.92);
+      color: var(--white);
+      border: 1px solid var(--cyan);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .pv-pin.active {
+      background: var(--cyan);
+      color: var(--navy-dark);
+    }
+
+    .pv-toolbar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(7, 19, 38, 0.9);
+      border: 1px solid var(--border-dark);
+      padding: 8px 10px;
+      border-radius: 12px;
+      width: calc(100% - 28px);
+      max-width: 680px;
+    }
+    .pv-tool-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .pv-tool-btn:hover, .pv-tool-btn.active {
+      background: var(--cyan);
+      color: var(--navy-dark);
+      border-color: var(--cyan);
+    }
+
+    /* Sidebar Inspector */
+    .pv-sidebar {
+      background: var(--white);
+      color: var(--text-dark);
+      padding: 18px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border-light);
+    }
+    .pv-sidebar h3 { font-size: 1rem; color: var(--navy-dark); margin-bottom: 10px; }
+    .pv-detail-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--blue-electric);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .pv-detail-card strong { display: block; font-size: 0.92rem; color: var(--navy-dark); margin-bottom: 4px; }
+    .pv-detail-card p { font-size: 0.82rem; color: var(--text-muted); }
+
+    .pv-part-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .pv-part-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .pv-part-btn:hover, .pv-part-btn.active {
+      background: #eff6ff;
+      border-color: var(--blue-electric);
+    }
+    .pv-part-btn strong { display: block; font-size: 0.86rem; color: var(--navy-dark); }
+    .pv-part-btn span { font-size: 0.76rem; color: var(--text-muted); }
+
+    .pv-note-box {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 900px) {
+      .pv-modal-body { grid-template-columns: 1fr; overflow-y: auto; }
+      .pv-stage-wrap { min-height: 360px; flex-shrink: 0; }
+      .pv-sidebar { border-left: none; border-top: 1px solid var(--border-light); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo Launcher (replace buttons in your existing index.html with openPharma3DModal(id)) -->
+  <div class="launcher-shell">
+    <h1>PharmaVisual — 3D Modal Diagram</h1>
+    <p>Click any model to open the interactive 3D modal with rotation, zoom, explode/inner inspection, 3D-projected labels, and component highlighting.</p>
+    <div class="model-chips" id="launcherChips"></div>
+  </div>
+
+  <!-- 3D Modal -->
+  <div class="pv-modal-backdrop" id="pvModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="pvModalTitle">
+    <div class="pv-modal">
+      <div class="pv-modal-header">
+        <div class="pv-modal-title">
+          <span id="pvModalCategory">3D Model</span>
+          <h2 id="pvModalTitle">Model Name</h2>
+        </div>
+        <button type="button" class="pv-close-btn" id="pvCloseBtn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="pv-modal-body">
+        <div class="pv-stage-wrap" id="pvStageWrap">
+          <div class="pv-hud-badge" id="pvHudBadge">Drag to rotate • Scroll to zoom • Click part</div>
+          <canvas id="pvThreeCanvas"></canvas>
+          <div class="pv-label-layer" id="pvLabelLayer"></div>
+
+          <div class="pv-toolbar">
+            <button type="button" class="pv-tool-btn active" id="pvAutoRotateBtn">Auto Rotate</button>
+            <button type="button" class="pv-tool-btn" id="pvExplodeBtn">Inspect Inner (Explode)</button>
+            <button type="button" class="pv-tool-btn active" id="pvLabelsBtn">Labels: ON</button>
+            <button type="button" class="pv-tool-btn" id="pvTopBtn">Top View</button>
+            <button type="button" class="pv-tool-btn" id="pvSideBtn">Side View</button>
+            <button type="button" class="pv-tool-btn" id="pvResetBtn">Reset View</button>
+          </div>
+        </div>
+
+        <aside class="pv-sidebar">
+          <h3>Selected Component</h3>
+          <div class="pv-detail-card">
+            <strong id="pvSelectedName">Overview</strong>
+            <p id="pvSelectedDesc">Select any component or click a 3D mesh to inspect its role.</p>
+          </div>
+
+          <h3>Components</h3>
+          <div class="pv-part-list" id="pvPartList"></div>
+
+          <div class="pv-note-box" id="pvExtraNote"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js + OrbitControls + GLTFLoader -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <script>
+    const PV_MODELS = {
+      brain: {
+        name: "Human Brain",
+        category: "Anatomy • Nervous System",
+        type: "anatomy",
+        glbUrl: "assets/models/brain.glb",
+        extra: "Consumes ~20% of body oxygen despite weighing ~1.4 kg.",
+        parts: [
+          { name: "Cerebrum", color: 0xf472b6, pos: [-0.55, 0.55, 0.25], desc: "Higher thought, memory, sensory processing, and voluntary movement." },
+          { name: "Cerebellum", color: 0xc084fc, pos: [0.85, -0.45, -0.25], desc: "Balance, posture, and fine motor coordination." },
+          { name: "Brainstem", color: 0x38bdf8, pos: [0.1, -1.15, 0.1], desc: "Heart rate, breathing, and vital autonomic reflexes." },
+          { name: "Thalamus", color: 0xfbbf24, pos: [0.15, 0.15, 0.55], desc: "Relay hub for sensory and motor signals." }
+        ]
+      },
+      heart: {
+        name: "Human Heart",
+        category: "Anatomy • Circulatory System",
+        type: "anatomy",
+        glbUrl: "assets/models/heart.glb",
+        extra: "Pumps roughly 7,000 liters of blood daily across systemic and pulmonary circuits.",
+        parts: [
+          { name: "Right Atrium", color: 0x60a5fa, pos: [-0.65, 0.55, 0.3], desc: "Receives deoxygenated blood from vena cava." },
+          { name: "Right Ventricle", color: 0x2563eb, pos: [-0.55, -0.55, 0.35], desc: "Pumps deoxygenated blood toward the lungs." },
+          { name: "Left Atrium", color: 0xf87171, pos: [0.65, 0.55, 0.3], desc: "Receives oxygenated blood from pulmonary veins." },
+          { name: "Left Ventricle", color: 0xdc2626, pos: [0.55, -0.65, 0.35], desc: "Pumps oxygenated blood into the aorta." }
+        ]
+      },
+      lungs: {
+        name: "Human Lungs",
+        category: "Anatomy • Respiratory System",
+        type: "anatomy",
+        glbUrl: "assets/models/lungs.glb",
+        extra: "Contains ~300 million alveoli for oxygen and carbon dioxide exchange.",
+        parts: [
+          { name: "Trachea", color: 0xe2e8f0, pos: [0, 1.15, 0], desc: "Airway conduit leading to the primary bronchi." },
+          { name: "Left Lung", color: 0xfb7185, pos: [-0.95, -0.1, 0], desc: "Two-lobed lung accommodating the cardiac notch." },
+          { name: "Right Lung", color: 0xf43f5e, pos: [0.95, -0.1, 0], desc: "Three-lobed lung supporting gas exchange." },
+          { name: "Bronchi", color: 0x38bdf8, pos: [0, 0.25, 0.35], desc: "Branching airways distributing inhaled air." }
+        ]
+      },
+      "tablet-press": {
+        name: "Rotary Tablet Press",
+        category: "Pharma Machinery • Tablet Making",
+        type: "machine",
+        glbUrl: "assets/models/tablet-press.glb",
+        extra: "Compresses granules into uniform tablets using upper and lower punches.",
+        parts: [
+          { name: "Hopper", color: 0x38bdf8, pos: [-1.15, 1.05, 0], desc: "Feeds pharmaceutical granules into the feed frame." },
+          { name: "Upper Punch", color: 0xcbd5e1, pos: [0.25, 0.95, 0], desc: "Applies top compression force inside the die." },
+          { name: "Die Cavity", color: 0x0284c7, pos: [0.25, 0.0, 0], desc: "Determines tablet diameter, thickness, and shape." },
+          { name: "Turret", color: 0x00d4ff, pos: [0.25, -0.95, 0], desc: "Rotating assembly carrying dies and punches." }
+        ]
+      },
+      "capsule-filling": {
+        name: "Capsule Filling Machine",
+        category: "Pharma Machinery • Encapsulation",
+        type: "machine",
+        glbUrl: "assets/models/capsule-filling.glb",
+        extra: "Rectifies, doses, and locks hard gelatin or HPMC capsules at high speed.",
+        parts: [
+          { name: "Capsule Hopper", color: 0x0077ff, pos: [-1.25, 0.8, 0], desc: "Holds empty capsules prior to orientation." },
+          { name: "Rectifier", color: 0x38bdf8, pos: [-0.4, 0.1, 0], desc: "Aligns cap upward and body downward." },
+          { name: "Dosing Disc", color: 0x0ea5e9, pos: [0.55, 0.1, 0], desc: "Meters accurate powder or pellet fill weight." },
+          { name: "Locking Station", color: 0x1d4ed8, pos: [1.35, -0.25, 0], desc: "Joins and seals filled capsules securely." }
+        ]
+      }
+    };
+
+    // Build demo launcher chips
+    const chipsHost = document.getElementById("launcherChips");
+    Object.entries(PV_MODELS).forEach(([id, m]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn";
+      btn.textContent = m.name;
+      btn.onclick = () => openPharma3DModal(id);
+      chipsHost.appendChild(btn);
+    });
+
+    // Three.js Modal State
+    let scene, camera, renderer, controls, rootGroup, raycaster, pointer;
+    let meshes = [], pinEls = [], activeModel = null, selectedIdx = null;
+    let isExploded = false, autoRotate = true, labelsOn = true, animFrame = null;
+
+    const backdrop = document.getElementById("pvModalBackdrop");
+    const canvas = document.getElementById("pvThreeCanvas");
+    const stageWrap = document.getElementById("pvStageWrap");
+    const labelLayer = document.getElementById("pvLabelLayer");
+    const hudBadge = document.getElementById("pvHudBadge");
+
+    function initScene() {
+      if (renderer) return;
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 1.3, 4.8);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+      const key = new THREE.DirectionalLight(0x00d4ff, 1.5);
+      key.position.set(4, 6, 5);
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0x3b82f6, 0.85);
+      fill.position.set(-4, -2, -4);
+      scene.add(fill);
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2();
+
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(meshes, false);
+        if (hits.length) {
+          selectPart(hits[0].object.userData.index);
+        }
+      });
+    }
+
+    function resizeScene() {
+      if (!renderer || !camera) return;
+      const w = stageWrap.clientWidth || 760;
+      const h = stageWrap.clientHeight || 480;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function buildAssembly(model) {
+      if (rootGroup) scene.remove(rootGroup);
+      rootGroup = new THREE.Group();
+      meshes = [];
+      pinEls = [];
+      labelLayer.innerHTML = "";
+
+      model.parts.forEach((part, idx) => {
+        const geo = model.type === "machine"
+          ? new THREE.CylinderGeometry(0.42, 0.42, 0.65, 24)
+          : new THREE.SphereGeometry(0.52, 28, 28);
+        const mat = new THREE.MeshStandardMaterial({
+          color: part.color,
+          roughness: model.type === "machine" ? 0.3 : 0.45,
+          metalness: model.type === "machine" ? 0.65 : 0.15
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        const basePos = new THREE.Vector3(...part.pos);
+        mesh.position.copy(basePos);
+        mesh.userData = { index: idx, basePos };
+        rootGroup.add(mesh);
+        meshes.push(mesh);
+
+        const pin = document.createElement("div");
+        pin.className = "pv-pin";
+        pin.textContent = part.name;
+        labelLayer.appendChild(pin);
+        pinEls.push(pin);
+      });
+
+      scene.add(rootGroup);
+
+      // Optional GLB override if present in assets/models/
+      if (typeof THREE.GLTFLoader !== "undefined" && model.glbUrl) {
+        const loader = new THREE.GLTFLoader();
+        loader.load(
+          model.glbUrl,
+          (gltf) => {
+            scene.remove(rootGroup);
+            rootGroup = gltf.scene;
+            scene.add(rootGroup);
+            hudBadge.textContent = `Loaded GLB: ${model.glbUrl}`;
+          },
+          undefined,
+          () => {
+            hudBadge.textContent = `Interactive 3D Assembly (${model.name})`;
+          }
+        );
+      }
+    }
+
+    function selectPart(idx) {
+      selectedIdx = idx;
+      meshes.forEach((m, i) => {
+        const active = i === idx;
+        m.material.emissive.setHex(active ? 0x00d4ff : 0x000000);
+        m.material.emissiveIntensity = active ? 0.45 : 0;
+        m.scale.setScalar(active ? 1.18 : 1);
+      });
+      pinEls.forEach((p, i) => p.classList.toggle("active", i === idx));
+      document.querySelectorAll(".pv-part-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+
+      const part = activeModel.parts[idx];
+      if (part) {
+        document.getElementById("pvSelectedName").textContent = part.name;
+        document.getElementById("pvSelectedDesc").textContent = part.desc;
+        hudBadge.text
