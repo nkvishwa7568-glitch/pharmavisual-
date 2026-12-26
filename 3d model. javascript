@@ -1,0 +1,153 @@
+
+(function () {
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Could not load: " + src));
+      document.head.appendChild(script);
+    });
+  }
+
+  async function startViewer() {
+    try {
+      // Load compatible Three.js libraries
+      await loadScript(
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+      );
+      await loadScript(
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
+      );
+      await loadScript(
+        "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"
+      );
+
+      // Replace the old 3D viewer
+      window.initThreeViewer = function (model) {
+        const container = document.getElementById("three-canvas-container");
+        const status = document.getElementById("viewerStatus");
+
+        if (!container) return;
+
+        if (window.animId) cancelAnimationFrame(window.animId);
+
+        if (window.currentRenderer) {
+          window.currentRenderer.dispose();
+        }
+
+        container.innerHTML = "";
+
+        const width = container.clientWidth || 600;
+        const height = container.clientHeight || 500;
+
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(
+          45, width / height, 0.1, 1000
+        );
+        camera.position.set(0, 0, 5);
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true
+        });
+
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(
+          camera, renderer.domElement
+        );
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+
+        scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+
+        const light = new THREE.DirectionalLight(0xffffff, 2);
+        light.position.set(5, 8, 5);
+        scene.add(light);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        window.currentRenderer = renderer;
+        window.currentCamera = camera;
+        window.currentControls = controls;
+        window.currentScene = scene;
+        window.currentRootGroup = group;
+        window.currentPartMeshes = [];
+        window.autoRotate = true;
+
+        if (status) status.textContent = "Loading 3D model...";
+
+        const loader = new THREE.GLTFLoader();
+
+        loader.load(
+          model.modelFile,
+
+          function (gltf) {
+            const object = gltf.scene;
+
+            // Center and resize the model
+            const box = new THREE.Box3().setFromObject(object);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            object.position.sub(center);
+
+            const maxSize = Math.max(size.x, size.y, size.z);
+            const scale = 2.5 / maxSize;
+            object.scale.setScalar(scale);
+
+            object.traverse(function (child) {
+              if (child.isMesh) {
+                child.userData.basePos = child.position.clone();
+                window.currentPartMeshes.push(child);
+              }
+            });
+
+            group.add(object);
+
+            if (status) {
+              status.textContent =
+                "3D Model Loaded! Drag to rotate and scroll to zoom.";
+            }
+          },
+
+          undefined,
+
+          function (error) {
+            console.error("3D model loading error:", error);
+
+            if (status) {
+              status.textContent =
+                "Model not found. Please check the GLB model file.";
+            }
+          }
+        );
+
+        function animate() {
+          window.animId = requestAnimationFrame(animate);
+
+          if (window.autoRotate) {
+            group.rotation.y += 0.005;
+          }
+
+          controls.update();
+          renderer.render(scene, camera);
+        }
+
+        animate();
+      };
+
+      console.log("PharmaVisual 3D Viewer Ready!");
+
+    } catch (error) {
+      console.error("3D Viewer setup failed:", error);
+    }
+  }
+
+  startViewer();
+})();
